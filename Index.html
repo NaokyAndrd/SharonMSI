@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Una carta para ti</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--vino:#7a1f45;--rosa:#a678de;--papel:#fffaf2;--cursiva:'Dancing Script','Segoe Script',cursive}
+html,body{height:100%;overflow:hidden}
+body{font-family:Georgia,serif;color:var(--vino);background:linear-gradient(160deg,#ffd9c7,#f7b2c4 50%,#b98cc9)}
+.pantalla{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;perspective:1200px}
+.oculto{display:none!important}
+button{font:700 1rem Georgia,serif;border:2px solid var(--rosa);border-radius:40px;padding:12px 22px;cursor:pointer;background:var(--rosa);color:#fff;touch-action:manipulation}
+button.claro{background:var(--papel);color:var(--vino)}
+button:focus-visible{outline:3px solid var(--vino);outline-offset:3px}
+#inicio{font-size:1.4rem;padding:18px 40px;animation:latido 1.6s infinite}
+@keyframes latido{50%{transform:scale(1.07);box-shadow:0 0 0 14px #e0487a22}}
+
+/* ---------- Sobre ---------- */
+#sobre{position:relative;width:min(80vw,340px);aspect-ratio:3/2;margin-top:25vh;transform-style:preserve-3d;animation:subir 1.2s cubic-bezier(.2,.9,.3,1.1) both;transition:opacity .5s,transform .5s}
+@keyframes subir{from{transform:translateY(100vh)}}
+#sobre>div{position:absolute;inset:0}
+.fondo{background:#553d72;border-radius:8px;box-shadow:0 20px 40px #5a123055}
+.doblada{inset:8% 7%!important;background:repeating-linear-gradient(var(--papel) 0 32%,#d9c7b5 33%,var(--papel) 37%);border-radius:4px;z-index:2;transition:transform .9s ease}
+.frente{background:#a678de;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:3;border-radius:8px}
+.solapa{bottom:38%!important;background:#7956a5;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;z-index:4;transition:transform .8s ease,z-index 0s .4s}
+#sobre.abierto .solapa{transform:rotateX(180deg);z-index:1}
+#sobre.sale .doblada{transform:translateY(-85%)}
+#sobre.fuera{opacity:0;transform:translateY(40vh)}
+
+/* ---------- Carta que se despliega ---------- */
+.carta{position:relative;width:min(100%,420px);height:min(100%,700px);transform-style:preserve-3d;animation:aparecer .5s both}
+@keyframes aparecer{from{opacity:0;transform:scale(.6) translateY(-60px)}}
+.hoja{height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 20px;background:var(--papel);border-radius:8px;box-shadow:0 20px 50px #5a123055;text-align:center;clip-path:inset(33.3% 0);animation:revelar 0s 1.7s forwards}
+@keyframes revelar{to{clip-path:inset(-60px)}}
+.pliegue{position:absolute;left:0;right:0;height:33.4%;background:linear-gradient(#fffaf2,#f1e2d0);z-index:2;pointer-events:none;backface-visibility:visible}
+.arriba{top:0;transform-origin:bottom;animation:abreArriba .8s .5s both,irse .5s 1.8s forwards}
+.abajo{bottom:0;transform-origin:top;animation:abreAbajo .8s 1s both,irse .5s 1.8s forwards}
+@keyframes abreArriba{from{transform:rotateX(-180deg)}}
+@keyframes abreAbajo{from{transform:rotateX(180deg)}}
+@keyframes irse{to{opacity:0;visibility:hidden}}
+h1{font-family:var(--cursiva);font-size:clamp(1.7rem,7vw,2.2rem)}
+.texto{line-height:1.6;overflow-y:auto;flex:0 1 auto;min-height:60px}
+.foto{flex:1 1 0;min-height:110px;width:100%;position:relative}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.botones{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+
+/* ---------- Frases flotantes ---------- */
+.frase{position:fixed;z-index:20;width:max-content;max-width:min(80vw,320px);text-align:center;font:700 1.45rem var(--cursiva);background:#fffaf2ee;padding:8px 18px;border-radius:24px;box-shadow:0 6px 18px #5a123033;pointer-events:none;animation:flotar 4.5s ease-out forwards}
+@keyframes flotar{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1}65%{opacity:1}100%{opacity:0;transform:translate(-50%,-65vh)}}
+
+/* ---------- Propuesta ---------- */
+.propuesta{width:min(100%,420px);background:var(--papel);border-radius:16px;padding:44px 22px;text-align:center;box-shadow:0 20px 50px #5a123066;animation:girar .9s both}
+@keyframes girar{from{opacity:0;transform:rotateY(90deg) scale(.7)}}
+.propuesta h2{font:700 clamp(2rem,10vw,3rem) var(--cursiva);margin-bottom:34px}
+.propuesta .botones{gap:28px}
+.propuesta button{min-width:110px}
+#no.huyendo{position:fixed;z-index:30;margin:0;transition:left .2s,top .2s}
+#final h2{margin:0;animation:latido 1.6s infinite}
+.confeti{position:fixed;top:-30px;z-index:40;pointer-events:none;animation:caer linear forwards}
+@keyframes caer{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<main class="pantalla" id="escena">
+  <button id="inicio">Presiona aquí</button>
+  <div id="sobre" class="oculto">
+    <div class="fondo"></div><div class="doblada"></div><div class="frente"></div><div class="solapa"></div>
+  </div>
+</main>
+
+<section class="pantalla oculto" id="primera">
+  <article class="carta">
+    <div class="hoja">
+      <!-- ✏️ CAMBIA AQUÍ el título y el texto de la primera carta -->
+      <h1>Para la persona más bonita</h1>
+      <p class="texto"> Desde que te conocí, todos mis días tienen otro color y humor.</p>
+      <p> Eres mi adoración, lo mejor que me ha pasado en toda mi vida, y quiero que sepas que me encantas tal como eres, y que quiero estar siempre contigo, a pesar de la distancia y de los problemas o discuciones (que todo tendra solucion). </p>
+      <p> Te adoro y amo con toda mi alma y sé que a veces puedo a llegar ser terco o idiota o lo que sea, y que suelo decir cosas que no tienen sentido, pero quiero que sepas que todo lo que hago es por ti, y que eres la persona más importante para mí. </p>
+      <p> Te queyo muchisimo, mi tiquitita preciosa y hermosa, espeor te guste este detalle. uwu  </p>
+
+      
+      <div class="foto">
+        <!-- 📷 CAMBIA AQUÍ tu foto: reemplaza todo el valor de src por tu archivo o enlace, p. ej. src="mi-foto.jpg" -->
+        <img alt="Nuestra foto" src="foto.jpeg" width="400" height="300">
+      </div>
+
+      <div class="botones">
+        <button class="claro" id="verFrases">Ver frases</button>
+        <button id="pregunta">Una pregunta especial</button>
+      </div>
+    </div>
+    <div class="pliegue arriba"></div><div class="pliegue abajo"></div>
+  </article>
+</section>
+
+<section class="pantalla oculto" id="segunda">
+  <div class="propuesta" id="tarjeta">
+    <h2>¿Puedo ser tu novio?</h2>
+    <div class="botones">
+      <button id="si">Sí</button>
+      <button class="claro" id="no">No</button>
+    </div>
+  </div>
+  <div class="propuesta oculto" id="final" role="status">
+    <h2>Ahora somos novios y desnoviada no hay JAJAJAJA . Te adoro con toda mi alma, mi sharon preciosa uwu</h2>
+  </div>
+</section>
+
+<!-- 🎵 CAMBIA AQUÍ la canción: pon tu .mp3 junto a este HTML y escribe su nombre, o pega un enlace directo al .mp3 -->
+<audio id="cancion" src="cancion.mp3" loop preload="auto"></audio>
+
+<script>
+// 💬 CAMBIA AQUÍ las frases cortas
+const frases = [
+  "Eres mi casualidad favorita",
+  "Contigo todo es muchisimo más bonito",
+  "Me encantas mi pequeña",
+  "Eres mi lugar seguro",
+  "Te elegiría una y mil veces",
+  "Mi corazón late bonito por ti",
+  "Anhelo pasar el resto de mis dias a tu lado",
+  "Eres mi pensamiento favorito",
+  "Te admiro, estoy orgulloso de ti",
+  "Eres mi vida entera",
+  "Eres perfecta para mí",
+  "Like a drump baby don't stop beating",
+  "Tu eres mi camino y siempre vas a ser mi camino",
+];
+
+const $ = id => document.getElementById(id);
+const esperar = ms => new Promise(r => setTimeout(r, ms));
+
+// 1. Botón inicial: sube el sobre, se abre y sale la carta
+$("inicio").onclick = async () => {
+  $("inicio").classList.add("oculto");
+  const sobre = $("sobre");
+  sobre.classList.remove("oculto");
+  await esperar(1300);
+  sobre.classList.add("abierto");
+  await esperar(900);
+  sobre.classList.add("sale");
+  await esperar(1000);
+  sobre.classList.add("fuera");
+  await esperar(450);
+  $("escena").classList.add("oculto");
+  $("primera").classList.remove("oculto");
+};
+
+// 2. Frases flotantes (no se repiten hasta usar todas)
+let pendientes = [];
+$("verFrases").onclick = e => {
+  if (!pendientes.length) pendientes = [...frases].sort(() => Math.random() - .5);
+  const el = document.createElement("div");
+  el.className = "frase";
+  el.textContent = pendientes.pop();
+  document.body.appendChild(el);
+  const boton = e.currentTarget.getBoundingClientRect();
+  const margen = el.offsetWidth / 2 + 10;
+  const x = innerWidth / 2 + (Math.random() - .5) * 140;
+  el.style.left = Math.max(margen, Math.min(x, innerWidth - margen)) + "px";
+  el.style.top = (boton.top - el.offsetHeight) + "px";
+  el.onanimationend = () => el.remove();
+};
+
+// 3. Segunda carta + música (el clic permite que el navegador reproduzca el audio)
+$("pregunta").onclick = () => {
+  $("primera").classList.add("oculto");
+  document.querySelectorAll(".frase").forEach(f => f.remove());
+  $("segunda").classList.remove("oculto");
+  $("cancion").play().catch(() => console.log("Revisa la ruta de la canción"));
+};
+
+// 4. El botón "No" escapa
+const no = $("no");
+function escapar(e) {
+  e.preventDefault();
+  if (!no.classList.contains("huyendo")) {
+    // Deja un hueco para que el botón "Sí" no se mueva
+    const hueco = document.createElement("span");
+    hueco.style.cssText = `width:${no.offsetWidth}px;height:${no.offsetHeight}px`;
+    no.after(hueco);
+    const r = no.getBoundingClientRect();
+    document.body.appendChild(no); // fuera de la tarjeta, para moverse por toda la pantalla
+    no.style.left = r.left + "px";
+    no.style.top = r.top + "px";
+    no.classList.add("huyendo");
+    no.offsetWidth;
+  }
+  const ancho = document.documentElement.clientWidth;
+  const alto = Math.min(innerHeight, window.visualViewport?.height || innerHeight);
+  const w = no.offsetWidth, h = no.offsetHeight, m = 24;
+  const si = $("si").getBoundingClientRect();
+  const px = e.clientX || 0, py = e.clientY || 0;
+  let x, y, intentos = 0, malo;
+  do {
+    x = m + Math.random() * Math.max(0, ancho - w - 2 * m);
+    y = m + Math.random() * Math.max(0, alto - h - 2 * m);
+    const tapaSi = x < si.right + 15 && x + w > si.left - 15 && y < si.bottom + 15 && y + h > si.top - 15;
+    malo = tapaSi || Math.hypot(x + w / 2 - px, y + h / 2 - py) < 130;
+  } while (malo && ++intentos < 60);
+  no.style.left = x + "px";
+  no.style.top = y + "px";
+}
+no.addEventListener("pointerdown", escapar);
+no.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") escapar(e); });
+no.addEventListener("click", e => { if (e.detail === 0) escapar(e); }); // teclado
+
+// Si cambia el tamaño o se gira el celular, el botón sigue visible
+addEventListener("resize", () => {
+  if (!no.classList.contains("huyendo")) return;
+  no.style.left = Math.max(10, Math.min(parseFloat(no.style.left), innerWidth - no.offsetWidth - 10)) + "px";
+  no.style.top = Math.max(10, Math.min(parseFloat(no.style.top), innerHeight - no.offsetHeight - 10)) + "px";
+});
+
+// 5. ¡Dijo que sí! Mensaje y confeti
+$("si").onclick = () => {
+  no.remove();
+  $("tarjeta").classList.add("oculto");
+  $("final").classList.remove("oculto");
+  const figuras = ["💖", "💕", "🌸", "✨", "🎉", "❤️"];
+  for (let i = 0; i < 120; i++) {
+    const c = document.createElement("span");
+    c.className = "confeti";
+    c.textContent = figuras[i % figuras.length];
+    c.style.left = Math.random() * 95 + "vw";
+    c.style.fontSize = 14 + Math.random() * 20 + "px";
+    c.style.animationDuration = 2.5 + Math.random() * 3 + "s";
+    c.style.animationDelay = Math.random() * 2 + "s";
+    c.onanimationend = () => c.remove();
+    document.body.appendChild(c);
+  }
+};
+</script>
+</body>
+</html>
